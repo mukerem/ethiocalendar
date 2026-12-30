@@ -1567,15 +1567,29 @@ class datetime(date):
     def togregorian(self):
         """Return the equivalent proleptic Gregorian datetime.
 
-        The clock time, tzinfo, and fold are preserved; only the calendar
-        date is converted.
+        The clock time, UTC offset, and fold are preserved; only the calendar
+        date is converted.  The tzinfo of the result is a datetime.timezone,
+        or None if self is naive.
         """
         gdate = _gregoriancalendar.date.fromordinal(
             self.date().toordinal() + ETHIOORIGINALDAYDELAY)
         t = self.time()
         gtime = _gregoriancalendar.time(
-            t.hour, t.minute, t.second, t.microsecond, t.tzinfo, fold=t.fold)
+            t.hour, t.minute, t.second, t.microsecond,
+            self._gregorian_timezone(), fold=t.fold)
         return _gregoriancalendar.datetime.combine(gdate, gtime)
+
+    def _gregorian_timezone(self):
+        # The standard library doesn't accept the tzinfo and timedelta classes
+        # of this module, so build a datetime.timezone with the same offset.
+        offset = self.utcoffset()
+        if offset is None:
+            return None
+        offset = _gregoriancalendar.timedelta(
+            offset.days, offset.seconds, offset.microseconds)
+        if isinstance(self._tzinfo, timezone) and self._tzinfo._name is not None:
+            return _gregoriancalendar.timezone(offset, self._tzinfo._name)
+        return _gregoriancalendar.timezone(offset)
 
     # Read-only field accessors
     @property
