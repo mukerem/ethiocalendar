@@ -7,7 +7,7 @@ long_description = (this_dir / "README.md").read_text(encoding="utf-8")
 setup(
     name='ethiocalendar',
     packages=['ethiocalendar'],
-    version='1.2.0',
+    version='1.2.1',
     license='MIT',
     description='Ethiopian Calendar based date and time module',
     long_description=long_description,
@@ -15,7 +15,7 @@ setup(
     author='Mukerem Ali',
     author_email='mukeremali112@gmail.com',
     url='https://github.com/mukerem/ethiocalendar',
-    download_url='https://github.com/mukerem/ethiocalendar/archive/refs/tags/v1.2.0.tar.gz',
+    download_url='https://github.com/mukerem/ethiocalendar/archive/refs/tags/v1.2.1.tar.gz',
     python_requires='>=3.6',
     install_requires=[],
     classifiers=[

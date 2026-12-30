@@ -12,7 +12,7 @@ exposes `date` / `datetime` objects that mirror the standard library.
 Conversion uses the same Ethiopic Amete Mihret epoch as Unicode ICU
 (`JD_EPOCH_OFFSET_AMETE_MIHRET = 1723856`, Beyene–Kudlek).
 
-Current release: **1.2.0** (Python 3.6+).
+Current release: **1.2.1** (Python 3.6+).
 
 ---
 
@@ -23,6 +23,10 @@ pip install -U ethiocalendar
 ```
 
 ---
+
+## What's new in 1.2.1
+
+- `datetime.togregorian()` keeps the UTC offset of an aware datetime
 
 ## What's new in 1.2.0
 
