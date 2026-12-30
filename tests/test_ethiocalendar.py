@@ -105,6 +105,36 @@ def test_datetime_togregorian_preserves_clock():
     assert (back.hour, back.minute, back.second, back.microsecond) == (8, 30, 15, 123456)
 
 
+@pytest.mark.parametrize("tz, offset, name", [
+    (ec.timezone.utc, "+00:00", "UTC"),
+    (ec.timezone(ec.timedelta(hours=3)), "+03:00", "UTC+03:00"),
+    (ec.timezone(ec.timedelta(hours=3), "EAT"), "+03:00", "EAT"),
+    (ec.timezone(ec.timedelta(hours=-9, minutes=-30)), "-09:30", "UTC-09:30"),
+])
+def test_datetime_togregorian_preserves_utc_offset(tz, offset, name):
+    dt = ec.datetime(2012, 1, 1, 10, 30, tzinfo=tz)
+    g = dt.togregorian()
+    assert g.isoformat() == "2019-09-12T10:30:00" + offset
+    assert g.tzname() == name
+    assert g.timestamp() == dt.timestamp()
+
+
+def test_datetime_togregorian_uses_offset_of_tzinfo_subclass():
+    class SummerTime(ec.tzinfo):
+        def utcoffset(self, dt):
+            return ec.timedelta(hours=3 if dt.month in (10, 11, 12) else 2)
+
+    tz = SummerTime()
+    summer = ec.datetime(2012, 11, 1, 10, 30, tzinfo=tz)
+    winter = ec.datetime(2012, 4, 1, 10, 30, tzinfo=tz)
+    assert summer.togregorian().isoformat() == "2020-07-08T10:30:00+03:00"
+    assert winter.togregorian().isoformat() == "2019-12-11T10:30:00+02:00"
+
+
+def test_datetime_togregorian_keeps_naive_datetime_naive():
+    assert ec.datetime(2012, 1, 1, 10, 30).togregorian().tzinfo is None
+
+
 def test_strftime_pagume_and_month_names():
     pagume = ec.date(2011, 13, 6)
     assert pagume.strftime("%Y-%m-%d") == "2011-13-06"
